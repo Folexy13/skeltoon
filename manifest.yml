@@ -1,0 +1,214 @@
+app:
+  id: ari:cloud:ecosystem::app/6cb5cac4-6c5c-4d37-900d-6e39a46a543a
+  runtime:
+    name: nodejs22.x
+
+modules:
+  trigger:
+    - key: scout-jira
+      function: scout
+      events:
+        - avi:jira:created:issue
+        - avi:jira:updated:issue
+        - avi:jira:commented:issue
+        - avi:jira:created:attachment
+        - avi:jira:viewed:issue
+    - key: scout-confluence
+      function: scout
+      events:
+        - avi:confluence:created:page
+        - avi:confluence:updated:page
+        - avi:confluence:created:comment
+        - avi:confluence:created:attachment
+
+  consumer:
+    - key: impact-consumer
+      queue: skeltoon-impact
+      function: impactWorker
+
+  webtrigger:
+    - key: skeltoon-seed
+      function: demo-seed
+
+  function:
+    - key: scout
+      handler: scout/index.handler
+    - key: impactWorker
+      handler: impact-worker/index.handler
+    - key: resolver
+      handler: resolvers/index.handler
+    - key: rovo-actions
+      handler: rovo/actions.handler
+    - key: demo-seed
+      handler: demo/seed.handler
+
+  endpoint:
+    - key: engine-scan
+      service: skeltoon-engine
+      route:
+        path: /scan
+    - key: engine-impact
+      service: skeltoon-engine
+      route:
+        path: /impact
+
+  llm:
+    - key: skeltoon-llm
+      model:
+        - claude
+
+  sql:
+    - key: main
+      engine: mysql
+
+  jira:globalPage:
+    - key: skeltoon-home
+      title: Skeltoon
+      resource: app
+      resolver:
+        function: resolver
+  jira:adminPage:
+    - key: skeltoon-admin
+      title: Skeltoon — Sources & rules
+      resource: app
+      resolver:
+        function: resolver
+  jira:issuePanel:
+    - key: skeltoon-issue-banner
+      title: Skeltoon security
+      icon: resource:app;skeltoon-icon.svg
+      resource: app
+      resolver:
+        function: resolver
+  jira:issueContext:
+    - key: skeltoon-issue-context
+      title: Skeltoon security
+      label: Security
+      resource: app
+      resolver:
+        function: resolver
+
+  rovo:agent:
+    - key: skeltoon-agent
+      name: Skeltoon
+      description: Answers questions about threats Skeltoon stopped and checks whether
+        a link is safe.
+      prompt: resource:agent-prompt;prompt.md
+      conversationStarters:
+        - What threats hit us this week?
+        - Is this link safe?
+        - Who is most at risk?
+        - Summarise for management
+      actions:
+        - get-threat-summary
+        - check-link
+        - get-threat
+        - list-targeted-staff
+        - create-report-page
+
+  action:
+    - key: get-threat-summary
+      name: Get threat summary
+      function: rovo-actions
+      actionVerb: GET
+      description: Returns threat counts, severity breakdown, and top threats for a
+        time range.
+      inputs:
+        range:
+          title: Time range
+          type: string
+          required: false
+          description: Time window to summarize (24h, 7d, or 30d). Defaults to 7d.
+    - key: check-link
+      name: Check link
+      function: rovo-actions
+      actionVerb: GET
+      description: Checks a URL with Skeltoon and returns verdict, severity, and
+        reasons without modifying Jira.
+      inputs:
+        url:
+          title: URL
+          type: string
+          required: true
+          description: The link the user wants checked.
+    - key: get-threat
+      name: Get threat
+      function: rovo-actions
+      actionVerb: GET
+      description: Retrieves full details, agent findings, and impact story for a
+        threat ID (e.g. TH-1042).
+      inputs:
+        id:
+          title: Threat ID
+          type: string
+          required: true
+          description: Threat identifier such as TH-1042.
+    - key: list-targeted-staff
+      name: List targeted staff
+      function: rovo-actions
+      actionVerb: GET
+      description: Lists the staff members most frequently targeted by intercepted
+        threats in a time range.
+      inputs:
+        range:
+          title: Time range
+          type: string
+          required: false
+          description: Time window (24h, 7d, or 30d). Defaults to 7d.
+    - key: create-report-page
+      name: Create report page
+      function: rovo-actions
+      actionVerb: CREATE
+      description: Creates a Confluence page containing a weekly management summary of
+        stopped threats.
+      inputs:
+        range:
+          title: Time range
+          type: string
+          required: false
+          description: Time window to report on (24h, 7d, or 30d). Defaults to 7d.
+        spaceKey:
+          title: Confluence space key
+          type: string
+          required: false
+          description: Optional Confluence space key where the report page should be
+            created.
+
+services:
+  - key: skeltoon-engine
+    containers:
+      - key: engine
+        tag: v0.3.0
+        resources:
+          cpu: "1"
+          memory: "2Gi"
+        health:
+          type: http
+          route:
+            path: /health
+
+resources:
+  - key: app
+    path: static/app/dist
+  - key: agent-prompt
+    path: src/rovo
+
+permissions:
+  scopes:
+    - read:jira-work
+    - write:jira-work
+    - read:jira-user
+    - read:servicedesk-request
+    - write:servicedesk-request
+    - read:confluence-content.all
+    - read:confluence-content.summary
+    - write:confluence-content
+    - storage:app
+  external:
+    fetch:
+      backend:
+        - address: https://www.virustotal.com
+        - address: https://urlscan.io
+        - address: https://safebrowsing.googleapis.com
+        - address: https://rdap.org
+        - address: https://cloudflare-dns.com

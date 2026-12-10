@@ -1,0 +1,22 @@
+[
+  {
+    "raw": "https://micros0ft-login.support/verify?id=1",
+    "defanged": "hxxps://micros0ft-login[.]support/verify?id=1"
+  },
+  {
+    "raw": "http://acme-hr-portal.xyz:8080/benefits",
+    "defanged": "hxxp://acme-hr-portal[.]xyz:8080/benefits"
+  },
+  {
+    "raw": "https://sub.example.test/path/to.page?a=1#sec",
+    "defanged": "hxxps://sub[.]example[.]test/path/to.page?a=1#sec"
+  },
+  {
+    "raw": "javascript:alert(1)",
+    "defanged": "javascript[:]alert(1)"
+  },
+  {
+    "raw": "data:text/html,<script>alert(1)</script>",
+    "defanged": "data[:]text/html,<script>alert(1)</script>"
+  }
+]

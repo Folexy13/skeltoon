@@ -1,0 +1,16 @@
+node_modules/
+dist/
+static/app/node_modules/
+static/app/dist/
+engine/.venv/
+engine/__pycache__/
+**/__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+demo-files/
+docs/DEMO-LINKS.md
+.env
+.env.local
+.DS_Store
+*.log
