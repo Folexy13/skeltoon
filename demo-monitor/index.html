@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Skeltoon — Demo Execution Monitor (Localhost Only)</title>
+    <style>
+      :root {
+        --ink: #0B1220;
+        --ink2: #131C30;
+        --ink3: #1C2740;
+        --text: #F9FAFB;
+        --muted: #98A2B3;
+        --danger: #D92D20;
+        --danger-bg: rgba(217, 45, 32, 0.16);
+        --safe: #12B76A;
+        --safe-bg: rgba(18, 183, 106, 0.16);
+        --accent: #7C8CFF;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--ink);
+        color: var(--text);
+        font-family: Inter, system-ui, -apple-system, sans-serif;
+        padding: 32px 24px;
+      }
+      .wrap { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 20px; }
+      header { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+      h1 { margin: 0; font-size: 24px; letter-spacing: -0.02em; }
+      .sub { color: var(--muted); margin: 4px 0 0; font-size: 14px; }
+      .pill { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; font-weight: 600; font-size: 13px; }
+      .pill-safe { background: var(--safe-bg); color: #6CE9A6; }
+      .pill-danger { background: var(--danger-bg); color: #FDA29B; }
+      .dot { width: 8px; height: 8px; border-radius: 999px; background: currentColor; }
+      .card { background: var(--ink2); border: 1px solid var(--ink3); border-radius: 14px; padding: 20px; }
+      .stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+      .stat-label { font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+      .stat-val { font-size: 32px; font-weight: 700; margin-top: 6px; }
+      .val-danger { color: #F97066; }
+      .val-safe { color: #32D583; }
+      table { width: 100%; border-collapse: collapse; margin-top: 12px; }
+      th { text-align: left; font-size: 12px; color: var(--muted); text-transform: uppercase; padding: 10px 12px; border-bottom: 1px solid var(--ink3); }
+      td { padding: 12px; border-bottom: 1px solid rgba(255,255,255,0.06); font-size: 14px; }
+      code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--accent); background: rgba(124,140,255,0.12); padding: 2px 6px; border-radius: 6px; }
+      .empty { text-align: center; padding: 36px 16px; color: var(--muted); }
+      button {
+        background: var(--ink3);
+        color: var(--text);
+        border: 1px solid rgba(255,255,255,0.12);
+        border-radius: 10px;
+        padding: 8px 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { background: #263455; }
+    </style>
+  </head>
+  <body>
+    <div class="wrap">
+      <header>
+        <div>
+          <h1>Demo Execution Monitor (Localhost Only)</h1>
+          <p class="sub">
+            Benign demonstration console: logs only filename, timestamp, and OS if a disguised demo file is opened.
+          </p>
+        </div>
+        <div style="display:flex;gap:10px;align-items:center;">
+          <span id="status-pill" class="pill pill-safe"><span class="dot"></span> 0 executions</span>
+          <button id="clear-btn" type="button">Clear log</button>
+        </div>
+      </header>
+
+      <div class="stats">
+        <div class="card">
+          <div class="stat-label">Demo Files Executed</div>
+          <div id="hit-count" class="stat-val val-safe">0</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Last OS Observed</div>
+          <div id="last-os" class="stat-val" style="font-size:20px;">None yet</div>
+        </div>
+        <div class="card">
+          <div class="stat-label">Last Trigger Time</div>
+          <div id="last-time" class="stat-val" style="font-size:18px;">—</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <strong>Execution Log (what runs if Skeltoon didn't intercept the attachment)</strong>
+          <span style="font-size:12px;color:var(--muted);">Listening on http://127.0.0.1:4199/hit</span>
+        </div>
+        <div id="log-container" class="empty">
+          No demo files have executed. When Skeltoon quarantines a file in Jira/JSM, this stays at 0.
+        </div>
+      </div>
+    </div>
+
+    <script>
+      async function refresh() {
+        const res = await fetch('/events');
+        const data = await res.json();
+        const pill = document.getElementById('status-pill');
+        const hitCount = document.getElementById('hit-count');
+        const lastOs = document.getElementById('last-os');
+        const lastTime = document.getElementById('last-time');
+        const container = document.getElementById('log-container');
+
+        hitCount.textContent = String(data.count);
+        hitCount.className = data.count > 0 ? 'stat-val val-danger' : 'stat-val val-safe';
+        pill.className = data.count > 0 ? 'pill pill-danger' : 'pill pill-safe';
+        pill.innerHTML = `<span class="dot"></span> ${data.count} ${data.count === 1 ? 'execution' : 'executions'} recorded`;
+
+        if (data.events.length === 0) {
+          lastOs.textContent = 'None yet';
+          lastTime.textContent = '—';
+          container.className = 'empty';
+          container.textContent = 'No demo files have executed. When Skeltoon quarantines a file in Jira/JSM, this stays at 0.';
+          return;
+        }
+
+        const latest = data.events[0];
+        lastOs.textContent = latest.os;
+        lastTime.textContent = new Date(latest.receivedAt).toLocaleTimeString();
+
+        container.className = '';
+        container.innerHTML = `
+          <table>
+            <thead>
+              <tr><th>#</th><th>File Executed</th><th>Operating System</th><th>Type</th><th>Time</th></tr>
+            </thead>
+            <tbody>
+              ${data.events
+                .map(
+                  (e) => `
+                  <tr>
+                    <td>#${e.id}</td>
+                    <td><code>${e.file}</code></td>
+                    <td>${e.os}</td>
+                    <td>${e.source}</td>
+                    <td>${new Date(e.receivedAt).toLocaleString()}</td>
+                  </tr>`,
+                )
+                .join('')}
+            </tbody>
+          </table>`;
+      }
+
+      document.getElementById('clear-btn').addEventListener('click', async () => {
+        await fetch('/events', { method: 'DELETE' });
+        await refresh();
+      });
+
+      refresh();
+      setInterval(refresh, 1000);
+    </script>
+  </body>
+</html>
