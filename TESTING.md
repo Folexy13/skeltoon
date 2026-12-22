@@ -1,7 +1,7 @@
 # Skeltoon Live Testing & Demo Ticket Playbook
 
 Ready-to-paste Jira, Jira Service Management (`PAY`), Confluence (`SEC`), and Rovo test cases.
-Note: Netcraft's blog documents real-world phishing patterns via screenshots without publishing active criminal URLs. Below, live threat-intel tests use **official, harmless public security test URLs** (verified against your live VirusTotal API key), brand-impersonation tests model the exact Netcraft phishing patterns safely on `.test`, and file tests use your two real-image benign demo files in `~/Desktop/Donotopen`.
+Note: Netcraft's blog documents real-world phishing patterns via screenshots without publishing active criminal URLs. Below, live threat-intel tests use **official, harmless public security test URLs** (verified against live VirusTotal), and brand-impersonation tests model the exact Netcraft phishing patterns safely on `.test`.
 
 > **Rate-limit tip:** Free VirusTotal allows **4 requests/min**. Space out tickets with *new* live public URLs by ~15–20 seconds (repeated URLs hit Skeltoon's 24 h KVS cache instantly).
 
@@ -14,11 +14,13 @@ Note: Netcraft's blog documents real-world phishing patterns via screenshots wit
    make demo-monitor
    # Open http://127.0.0.1:4199
    ```
-2. Open your live Skeltoon links in separate browser tabs (replace `<your-site>` with your Atlassian Cloud site):
-   - **Skeltoon Command Dashboard:** `https://<your-site>.atlassian.net/jira/apps/<app-id>/<env-id>` (or **Apps → Skeltoon**)
-   - **Skeltoon Sources & Rules:** **Jira Settings → Apps → Skeltoon — Sources & rules**
-   - **JSM Project (`PAY`):** `https://<your-site>.atlassian.net/jira/servicedesk/projects/PAY`
-   - **Security Alerts (`SEC`):** `https://<your-site>.atlassian.net/jira/software/projects/SEC`
+2. Open the live Skeltoon pages in separate browser tabs:
+   - **Skeltoon Command Dashboard:** https://folajimiopeyemialuko.atlassian.net/jira/apps/6cb5cac4-6c5c-4d37-900d-6e39a46a543a/dab80e5b-e168-490b-8be5-70f8fbb22615
+   - **Example Threat Detail (`TH-210001`):** https://folajimiopeyemialuko.atlassian.net/jira/apps/6cb5cac4-6c5c-4d37-900d-6e39a46a543a/dab80e5b-e168-490b-8be5-70f8fbb22615/threats/TH-210001
+   - **Skeltoon Sources & Rules:** https://folajimiopeyemialuko.atlassian.net/jira/settings/apps/6cb5cac4-6c5c-4d37-900d-6e39a46a543a/dab80e5b-e168-490b-8be5-70f8fbb22615
+   - **JSM Project (`PAY`):** https://folajimiopeyemialuko.atlassian.net/jira/servicedesk/projects/PAY
+   - **Security Alerts (`SEC`):** https://folajimiopeyemialuko.atlassian.net/jira/software/projects/SEC
+   - **Confluence Space (`SEC`):** https://folajimiopeyemialuko.atlassian.net/wiki/spaces/SEC/overview
 
 ---
 

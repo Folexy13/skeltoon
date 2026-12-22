@@ -34,9 +34,15 @@ static/app/             Vite + React + TypeScript Custom UI bundle
 demo-monitor/           Localhost-only benign execution monitor for Before/After demos
 scripts/                Schema contract codegen (gen-types.ts) and container push helper
 tests/                  Shared Python/Node defang test vectors
-docs/                   Verification log (VERIFY.md) and progress notes (PROGRESS.md)
 TESTING.md              Copy-paste Jira/JSM/Confluence/Rovo live test playbook
+PRIVACY.md              Privacy policy for Forge distribution
 ```
+
+## Live Instance Links
+
+- **Skeltoon Command Dashboard:** https://folajimiopeyemialuko.atlassian.net/jira/apps/6cb5cac4-6c5c-4d37-900d-6e39a46a543a/dab80e5b-e168-490b-8be5-70f8fbb22615
+- **Example Threat Detail (`TH-210001`):** https://folajimiopeyemialuko.atlassian.net/jira/apps/6cb5cac4-6c5c-4d37-900d-6e39a46a543a/dab80e5b-e168-490b-8be5-70f8fbb22615/threats/TH-210001
+- **Confluence Security Space (`SEC`):** https://folajimiopeyemialuko.atlassian.net/wiki/spaces/SEC/overview
 
 ## Prerequisites
 
@@ -82,16 +88,16 @@ forge containers create -k engine
 # (update services[0].containers[0].tag in manifest.yml to match)
 ./scripts/push-engine.sh v0.3.0
 
-# Optional: configure threat-intel and demo-seeder secrets
-forge variables set --encrypt -e development VT_API_KEY "<your-virustotal-key>"
-forge variables set --encrypt -e development GSB_API_KEY "<your-google-safe-browsing-key>"
-forge variables set --encrypt -e development URLSCAN_API_KEY "<your-urlscan-key>"
-forge variables set --encrypt -e development SKELTOON_SEED_TOKEN "<random-token>"
+# Optional: configure threat-intel and demo-seeder secrets (Forge CLI prompts for values)
+forge variables set --encrypt -e development VT_API_KEY
+forge variables set --encrypt -e development GSB_API_KEY
+forge variables set --encrypt -e development URLSCAN_API_KEY
+forge variables set --encrypt -e development SKELTOON_SEED_TOKEN
 
-# Build UI, deploy, and install on your Jira/JSM and Confluence site
+# Build UI, deploy, and install on Jira/JSM and Confluence
 make deploy
-forge install --site <your-site>.atlassian.net --product jira -e development
-forge install --site <your-site>.atlassian.net --product confluence -e development
+forge install --site folajimiopeyemialuko.atlassian.net --product jira -e development
+forge install --site folajimiopeyemialuko.atlassian.net --product confluence -e development
 forge show containers -e development -s skeltoon-engine
 ```
 
